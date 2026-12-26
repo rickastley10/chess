@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>chess</title>
+<style>
+    body {
+    margin: 0;
+    background: #111;
+    overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100vw;
+    height: 100vh;
+}
+    canvas {
+    background: black;
+    touch-action: none;
+
+    width: min(100vw, 100vh);
+    height: min(100vw, 100vh);
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const WINDOW_WIDTH = 400;
+const WINDOW_HEIGHT = 400;
+const w = 50;
+const h = 50;
+
+
+running = true
+/* ============================================================
+   GLOBALS
+   ============================================================ */
+const canvas = document.getElementById("game");
+canvas.width = WINDOW_WIDTH;
+canvas.height = WINDOW_HEIGHT;
+
+const ctx = canvas.getContext("2d");
+
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+
+
+/* ============================================================
+   INPUT
+   ============================================================ */
+const keys = {};
+
+window.addEventListener("keydown", (e) => {
+    keys[e.key] = true;
+});
+
+window.addEventListener("keyup", (e) => {
+    keys[e.key] = false;
+});
+
+/* ============================================================
+   UNIVERSAL INPUT (Single handler for Mouse + Touch)
+   ============================================================ */
+function handleInput(e) {
+    e.preventDefault();
+    
+    let clientX, clientY;
+    if (e.touches) {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY; 
+    } else {
+        clientX = e.clientX;
+        clientY = e.clientY;  
+    }
+    
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;  
+    
+    // Scale coordinates to match canvas size
+    const scaleX = WINDOW_WIDTH / rect.width;
+    const scaleY = WINDOW_HEIGHT / rect.height;
+    const canvasX = x * scaleX;
+    const canvasY = y * scaleY;
+
+
+    gridX = Math.floor(canvasX / w)
+    gridY = Math.floor(canvasY / h)
+
+    if (has_target === false){
+        targ_X = gridX;
+        targ_Y = gridY;
+    }
+    else if (has_target === true){
+        dest_X = gridX;
+        dest_Y = gridY;
+
+        move_piece(targ_X, targ_Y, dest_X, dest_Y);
+    }
+
+    has_target = !has_target;
+    
+}
+
+canvas.addEventListener("touchstart", handleInput);
+canvas.addEventListener("mousedown", handleInput);
+
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+function move_piece(target_X, target_Y, destination_X, destination_Y){
+    // move the piece
+    board[destination_Y][destination_X] = board[target_Y][target_X]
+
+    //clear the old place
+    board[target_Y][target_X] = ""
+}   
+
+let has_target = false;
+let targ_X, targ_Y;
+let dest_X, dest_Y;
+
+colour = 0;
+
+board = [
+    ["0r", "0k", "0b", "0Q", "0K", "0b", "0k", "0r"],
+    ["0p", "0p", "0p", "0p", "0p", "0p", "0p", "0p"],
+    [  "",   "",   "",   "",   "",   "",   "",   ""],
+    [  "",   "",   "",   "",   "",   "",   "",   ""],
+    [  "",   "",   "",   "",   "",   "",   "",   ""],
+    [  "",   "",   "",   "",   "",   "",   "",   ""],
+    ["1p", "1p", "1p", "1p", "1p", "1p", "1p", "1p"],
+    ["1r", "1k", "1b", "1Q", "1K", "1b", "1k", "1r"],
+];
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+function game_loop() {
+    if (!running) return;
+        
+        ctx.font = "15px Arial";
+        if (keys["w"]){
+            rect_y=rect_y-20;
+        }
+        if (keys["s"]){
+            rect_y=rect_y+20;
+        }
+
+        if (keys["d"]){
+            rect_x=rect_x+20;
+        }
+        if (keys["a"]){
+            rect_x=rect_x-20;
+        }
+
+
+        /* ===== RENDER ===== */
+        //clear screen
+        ctx.fillStyle="#000000"
+        ctx.fillRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT)
+
+
+        for (x = 0; x < 8; x++){
+            for (y = 0; y < 8; y++){
+
+                //colour of a certain cell
+                colour = (x + y) % 2;
+                switch (colour) {
+                    case 1: 
+                        ctx.fillStyle="#FFFFFF"
+                        ctx.fillRect(x*w, y*w, w, h)
+                        break;
+                    case 0:
+                        ctx.fillStyle="#000000"
+                        ctx.fillRect(x*w, y*w, w, h)
+                        break;
+                }
+
+
+                // 0 is for black pieces
+                if (board[y][x][0] === "0"){
+                    ctx.fillStyle = "#555555";
+                    ctx.font = "30px Arial";
+                    
+                    switch (board[y][x]){
+                        case "0K":
+                            ctx.fillText("♔", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "0Q":
+                            ctx.fillText("♕", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "0r":
+                            ctx.fillText("♖", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "0b":
+                            ctx.fillText("♗", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "0k":
+                            ctx.fillText("♘", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "0p":
+                            ctx.fillText("♙", x*w + w/2, y*h + h/2);
+                        break;
+                    }
+                }
+
+                // 1 is for white pieces
+
+                if (board[y][x][0] === "1"){
+                    ctx.fillStyle = "#AAAAAA";
+                    ctx.font = "30px Arial";
+                    
+                    switch (board[y][x]){
+                        case "1K":
+                            ctx.fillText("♔", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "1Q":
+                            ctx.fillText("♕", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "1r":
+                            ctx.fillText("♖", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "1b":
+                            ctx.fillText("♗", x*w + w/2, y*h + h/2);
+                        break;
+
+                        case "1k":
+                            ctx.fillText("♘", x*w + w/2, y*h + h/2);
+                            break;
+                            
+                        case "1p":
+                            ctx.fillText("♙", x*w + w/2, y*h + h/2);
+                        break;
+                    }
+                }
+            }
+        }
+        
+
+
+    setTimeout(() => {
+        requestAnimationFrame(game_loop);
+    }, 50);
+}
+
+game_loop();
+</script>
+</body>
+</html>
